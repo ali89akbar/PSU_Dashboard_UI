@@ -1,0 +1,672 @@
+
+
+<!-- UPLOAD -->
+<div id="page-upload">
+  <div>
+    <div class="up-brand">
+      <div class="up-logo"><img src="..\assets\UBL.png" alt="" class="imgs"></div>
+      <div class="up-name">United Bank Limited</div>
+      <div class="up-sub">PSU Operations Intelligence</div>
+    </div>
+    <div class="up-card">
+      <div class="up-card-title">Upload Case File</div>
+      <div class="up-card-sub">Import your psu operations data to begin</div>
+      <div class="up-drop" id="drop-zone">
+        <div class="up-drop-icon">📊</div>
+        <div class="up-drop-txt">Drag &amp; drop your file here</div>
+        <div class="up-drop-fmt">Supports .xlsx · .xls · .csv</div>
+      </div>
+      <button class="btn-upload" onclick="document.getElementById('file-input').click()">Choose File to Upload</button>
+      <input type="file" id="file-input" accept=".xlsx,.xls,.csv" style="display:none">
+      <div class="up-err" id="up-err"></div>
+      <div class="up-spin" id="up-spin">⏳ Processing your file…</div>
+    </div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app-shell">
+  <nav class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo"><img src="..\assets\UBL.png" alt="" class="imgs"></div>
+      <div><div class="sb-brand-name">PSU Ops</div><div class="sb-brand-sub">Dashboard</div></div>
+    </div>
+    <div class="sb-nav">
+  <div class="sb-section">Overview</div>
+  <div class="nav-item active" data-page="home" onclick="goPage('home')">
+    <span class="ni"><i class="fa-solid fa-house"></i></span> Home
+  </div>
+  
+  <div class="sb-section">Analytics</div>
+  <div class="nav-item" data-page="analytics" onclick="goPage('analytics')">
+    <span class="ni"><i class="fa-solid fa-chart-line"></i></span> Case Analytics
+  </div>
+  <div class="nav-item" data-page="cleared" onclick="goPage('cleared')">
+    <span class="ni"><i class="fa-solid fa-circle-check"></i></span> Cleared Analysis
+  </div>
+  <div class="nav-item" data-page="dept" onclick="goPage('dept')">
+    <span class="ni"><i class="fa-solid fa-building"></i></span> Dept Hold Analytics
+  </div>
+  <div class="nav-item" data-page="tatpage" onclick="goPage('tatpage')">
+    <span class="ni"><i class="fa-solid fa-stopwatch"></i></span> TAT Analysis
+  </div>
+  <div class="nav-item" data-page="workflow" onclick="goPage('workflow')">
+    <span class="ni"><i class="fa-regular fa-clock"></i></span> Workflow Time
+  </div>
+  <div class="nav-item" data-page="tpc" onclick="goPage('tpc')">
+    <span class="ni"><i class="fa-solid fa-map-location-dot"></i></span> TPC City Share
+  </div>
+  <div class="nav-item" data-page="fifi" onclick="goPage('fifi')">
+  <span class="ni"><i class="fa-solid fa-magnifying-glass"></i></span> FIFI Analysis
+</div>
+</div>
+    <!-- <div class="sb-nav">
+      <div class="sb-section">Overview</div>
+      <div class="nav-item active" data-page="home"     onclick="goPage('home')"><span class="ni">🏠</span> Home</div>
+      <div class="sb-section">Analytics</div>
+      <div class="nav-item" data-page="analytics" onclick="goPage('analytics')"><span class="ni">📈</span> Case Analytics</div>
+      <div class="nav-item" data-page="cleared"   onclick="goPage('cleared')"><span class="ni">✅</span> Cleared Analysis</div>
+      <div class="nav-item" data-page="dept"      onclick="goPage('dept')"><span class="ni">🏢</span> Dept Hold Analytics</div>
+      <div class="nav-item" data-page="tatpage"   onclick="goPage('tatpage')"><span class="ni">⏱️</span> TAT Analysis</div>
+      <div class="nav-item" data-page="workflow"  onclick="goPage('workflow')"><span class="ni">🕐</span> Workflow Time</div>
+      <div class="nav-item" data-page="tpc"       onclick="goPage('tpc')"><span class="ni">🗺️</span> TPC City Share</div>
+      <div class="nav-item" data-page="fifi" onclick="goPage('fifi')"><span class="ni">🔍</span> FIFI Analysis</div>
+    </div> -->
+    <div class="sb-footer"><b>UBL</b> PSU<br>Intelligence Platform</div>
+  </nav>
+
+  <header class="topbar">
+    <div class="tb-title-area">
+      <div class="tb-title" id="tb-title">Overview</div>
+      <div class="tb-sub"   id="tb-sub">Case Management Dashboard</div>
+    </div>
+    <div class="tb-right">
+      <span class="tb-chip" id="tb-file">No file</span>
+      <button class="btn-newfile" onclick="resetApp()">↑ New File</button>
+    </div>
+  </header>
+
+  <div class="main-content">
+
+<!-- PAGE: HOME -->
+<div class="page active" id="pg-home">
+  <div class="home-banner">
+    <div class="hb-left">
+      <div class="hb-tag">United Bank Limited · PSU Operations</div>
+      <div class="hb-title">Payment Screening Dashboard</div>
+      <div class="hb-sub" id="banner-sub">Real-time case processing analytics</div>
+    </div>
+    <div class="hb-stats" style="display: none;">
+      <div class="bstat"><div class="bstat-val" id="bs-total">—</div><div class="bstat-lbl">Total</div></div>
+      <div class="bstat"><div class="bstat-val" id="bs-cleared">—</div><div class="bstat-lbl">Cleared</div></div>
+      <div class="bstat"><div class="bstat-val" id="bs-hold">—</div><div class="bstat-lbl">Hold</div></div>
+      <div class="bstat" style="display: none;"><div class="bstat-val" id="bs-tat">—</div><div class="bstat-lbl">Avg TAT</div></div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <span class="fb-label" id="nicon"><i class="fas fa-calendar"></i> Date</span>
+    <input type="date" class="fb-inp" id="f-from" onchange="applyFilters()">
+    <span style="font-size:12px;color:var(--text3)">to</span>
+    <input type="date" class="fb-inp" id="f-to"   onchange="applyFilters()">
+    <div class="qd-wrap">
+      <button class="btn-qd" id="qd-today"     onclick="setQD('today')">Today</button>
+      <button class="btn-qd" id="qd-yesterday" onclick="setQD('yesterday')">Yesterday</button>
+      <button class="btn-qd" id="qd-week"      onclick="setQD('week')">This Week</button>
+      <button class="btn-qd" id="qd-month"     onclick="setQD('month')">This Month</button>
+    </div>
+    <div class="fb-sep"></div>
+    <span class="fb-label" id="nicon"><i class="fa-solid fa-city"></i> City</span>
+    <select class="fb-sel" id="f-city" onchange="applyFilters()"><option value="">— All Cities —</option></select>
+    <div class="fb-sep"></div>
+    <button class="btn-fr" onclick="resetFilters()">✕ Reset</button>
+  </div>
+  <div class="af-row" id="af-row"></div>
+
+  <div id="city-panel" style="display:none">
+    <div class="sec-hd"><div><div class="sec-title" id="city-panel-title">City Overview</div>
+    <div class="sec-sub" style="display: none;">Filtered by selected city/TPC</div></div></div>
+    <div class="city-grid" id="city-grid" style="display: none;"></div>
+  </div>
+
+  <!-- Case Summary KPIs -->
+  <div class="sec-hd">
+    <div><div class="sec-title">Case Summary</div>
+    <div class="sec-sub" id="kpi-note">Click any card to view records</div></div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi" id="kpi-total"
+     onclick="drillTotal()"
+     style="--kc:var(--red);--kb:var(--red-lt);--kt:var(--red);--kg:var(--red-15)">
+
+  <div class="kpi-top">
+    <div class="kpi-icon" id="nicon"><i class="fa-solid fa-book"></i></div>
+    <span class="kpi-delta" id="kd-total"></span>
+  </div>
+
+  <div class="kpi-label">Total Received</div>
+  <div class="kpi-val" id="kv-total">—</div>
+</div>
+    <div class="kpi" id="kpi-cleared"  onclick="showDetail('cleared')"  style="--kc:var(--green);--kb:var(--green-l);--kt:var(--green-d);--kg:rgba(22,163,74,.15)">
+      <div class="kpi-top"><div class="kpi-icon" id="nicon"><i class="fa-solid fa-circle-check"></i></div><span class="kpi-delta" id="kd-cleared" style="color:var(--green-d)"></span></div>
+      <div class="kpi-label">Total Cleared</div><div class="kpi-val" id="kv-cleared">—</div>
+    </div>
+    <div class="kpi" id="kpi-hold"     onclick="drillHoldBreakdown()"     style="--kc:var(--amber);--kb:var(--amber-l);--kt:var(--amber-d);--kg:rgba(217,119,6,.15)">
+      <div class="kpi-top"><div class="kpi-icon" id="nicon"><i class="fa-solid fa-pause"></i></div><span class="kpi-delta" id="kd-hold" style="color:var(--amber-d)"></span></div>
+      <div class="kpi-label">Reverted to TPC/Referred to Compliance</div><div class="kpi-val" id="kv-hold">—</div>
+    </div>
+    <div class="kpi" id="kpi-closed"   onclick="showDetail('closed')"   style="--kc:var(--purple);--kb:var(--purple-l);--kt:var(--purple-d);--kg:rgba(124,58,237,.15)">
+      <div class="kpi-top"><div class="kpi-icon" id="nicon"><i class="fa-solid fa-ban"></i></div><span class="kpi-delta" id="kd-closed"></span></div>
+      <div class="kpi-label">Case Closed due to Time barred / Duplicate </div><div class="kpi-val" id="kv-closed">—</div>
+    </div>
+    <!-- <div class="kpi" id="kpi-hit"      onclick="showDetail('hit')"      style="--kc:var(--red);--kb:var(--red-lt);--kt:var(--red);--kg:var(--red-15)">
+      <div class="kpi-top"><div class="kpi-icon">🎯</div><span class="kpi-delta" id="kd-hit"></span></div>
+      <div class="kpi-label">HIT Cases</div><div class="kpi-val" id="kv-hit">—</div>
+    </div> -->
+    <!-- <div class="kpi" id="kpi-duplicate" onclick="showDetail('duplicate')" style="--kc:var(--purple);--kb:var(--purple-l);--kt:var(--purple-d);--kg:rgba(124,58,237,.15)">
+      <div class="kpi-top"><div class="kpi-icon">📋</div><span class="kpi-delta" id="kd-duplicate"></span></div>
+      <div class="kpi-label">Duplicate Cases</div><div class="kpi-val" id="kv-duplicate">—</div>
+    </div> -->
+    <!-- FLOD: 1st Hold only cases -->
+    <!-- <div class="kpi" id="kpi-hold_flod" onclick="showDetail('hold_flod')"
+         style="--kc:var(--amber);--kb:var(--amber-l);--kt:var(--amber-d);--kg:rgba(217,119,6,.15)">
+      <div class="kpi-top">
+        <div class="kpi-icon">1️⃣</div>
+        <span class="kpi-delta" id="kd-hold_flod" style="color:var(--amber-d)"></span>
+      </div>
+      <div class="kpi-label">FLOD — 1st Hold</div>
+      <div class="kpi-val" id="kv-hold_flod">—</div>
+    </div> -->
+
+    <!-- SLOD: 2nd Hold or HIT cases -->
+    <!-- <div class="kpi" id="kpi-hold_slod" onclick="showDetail('hold_slod')"
+         style="--kc:var(--red);--kb:var(--red-lt);--kt:var(--red);--kg:var(--red-15)">
+      <div class="kpi-top">
+        <div class="kpi-icon">2️⃣</div>
+        <span class="kpi-delta" id="kd-hold_slod" style="color:var(--red)"></span>
+      </div>
+      <div class="kpi-label">SLOD — 2nd Hold / HIT</div>
+      <div class="kpi-val" id="kv-hold_slod">—</div>
+    </div> -->
+  </div>
+
+  <!-- PSU Remarks KPIs -->
+  <div id="clearance-breakdown-section" style="display:none">
+  <div class="sec-hd">
+    <div><div class="sec-title">Clearance Breakdown</div>
+    <div class="sec-sub">By PSU Remarks — how each case was cleared</div></div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi" id="kpi-cl_issued"   onclick="drillClIssuedTAT()"  style="--kc:var(--teal);--kb:var(--teal-l);--kt:var(--teal-d);--kg:rgba(13,148,136,.15)">
+      <div class="kpi-top"><div class="kpi-icon"><span id="nicon"><i class="fa-solid fa-file"></i></span></div><span class="kpi-delta" id="kd-cl_issued" style="color:var(--teal-d)"></span></div>
+      <div class="kpi-label">No Anomalies Found</div><div class="kpi-val" id="kv-cl_issued">—</div>
+    </div>
+    <div class="kpi" id="kpi-fifi"       onclick="showDetail('fifi')"       style="--kc:var(--navy);--kb:var(--navy-l);--kt:var(--navy);--kg:rgba(0,58,143,.15)">
+      <div class="kpi-top"><div class="kpi-icon"><span id="nicon"><i class="fa-solid fa-building"></i></span></div><span class="kpi-delta" id="kd-fifi" style="color:var(--navy)"></span></div>
+      <div class="kpi-label">Resolved by FIFI</div><div class="kpi-val" id="kv-fifi">—</div>
+    </div>
+    <div class="kpi" id="kpi-cl_cg"      onclick="showDetail('cl_cg')"      style="--kc:var(--blue);--kb:var(--blue-l);--kt:var(--blue-d);--kg:rgba(30,95,168,.15)">
+      <div class="kpi-top"><div class="kpi-icon"><span id="nicon"><i class="fa-solid fa-building-columns"></i></span></div><span class="kpi-delta" id="kd-cl_cg" style="color:var(--blue-d)"></span></div>
+      <div class="kpi-label">CL Issued After Compliance Response</div><div class="kpi-val" id="kv-cl_cg">—</div>
+    </div>
+    <div class="kpi" id="kpi-cl_fifi_cg"      onclick="showDetail('cl_fifi_cg')"      style="--kc:var(--blue);--kb:var(--blue-l);--kt:var(--blue-d);--kg:rgba(30,95,168,.15)">
+      <div class="kpi-top"><div class="kpi-icon"><span id="nicon"><i class="fa-solid fa-building-columns"></i></span></div><span class="kpi-delta" id="kd-cl_fifi_cg" style="color:var(--blue-d)"></span></div>
+      <div class="kpi-label">CL Issued After FIFI/Compliance group Response</div><div class="kpi-val" id="kv-cl_fifi_cg">—</div>
+    </div>
+    <div class="kpi" id="kpi-cl_tpc"     onclick="showDetail('cl_tpc')"     style="--kc:var(--amber);--kb:var(--amber-l);--kt:var(--amber-d);--kg:rgba(217,119,6,.15)">
+      <div class="kpi-top"><div class="kpi-icon"><span id="nicon"><i class="fa-solid fa-forward"></i></span></div><span class="kpi-delta" id="kd-cl_tpc" style="color:var(--amber-d)"></span></div>
+      <div class="kpi-label">CL Issued After TPC Response</div><div class="kpi-val" id="kv-cl_tpc">—</div>
+    </div>
+    <div class="kpi" id="kpi-cl_tpc_cg"  onclick="showDetail('cl_tpc_cg')"  style="--kc:var(--purple);--kb:var(--purple-l);--kt:var(--purple-d);--kg:rgba(124,58,237,.15)">
+      <div class="kpi-top"><div class="kpi-icon"><span id="nicon"><i class="fa-solid fa-angles-right"></i></span></div><span class="kpi-delta" id="kd-cl_tpc_cg" style="color:var(--purple-d)"></span></div>
+      <div class="kpi-label">CL Issued After TPC/Compliance Group</div><div class="kpi-val" id="kv-cl_tpc_cg">—</div>
+    </div>
+  </div>
+</div>
+  <!-- TAT KPIs -->
+  <!-- <div class="sec-hd">
+    <div><div class="sec-title">Turnaround Time</div>
+    <div class="sec-sub" id="tat-col-note">From TAT column</div></div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi" id="kpi-tat30"  onclick="showDetail('tat30')"  style="--kc:var(--green);--kb:var(--green-l);--kt:var(--green-d);--kg:rgba(22,163,74,.15)">
+      <div class="kpi-top"><div class="kpi-icon">⚡</div></div>
+      <div class="kpi-label">Cleared ≤ 30 mins</div><div class="kpi-val" id="kv-tat30">—</div>
+    </div>
+    <div class="kpi" id="kpi-tat60"  onclick="showDetail('tat60')"  style="--kc:var(--amber);--kb:var(--amber-l);--kt:var(--amber-d);--kg:rgba(217,119,6,.15)">
+      <div class="kpi-top"><div class="kpi-icon">🕐</div></div>
+      <div class="kpi-label">Cleared ≤ 60 mins</div><div class="kpi-val" id="kv-tat60">—</div>
+    </div>
+    <div class="kpi" id="kpi-tat60p" onclick="showDetail('tat60p')" style="--kc:var(--red);--kb:var(--red-lt);--kt:var(--red);--kg:var(--red-15)">
+      <div class="kpi-top"><div class="kpi-icon">🐢</div></div>
+      <div class="kpi-label">Cleared &gt; 60 mins</div><div class="kpi-val" id="kv-tat60p">—</div>
+    </div>
+  </div> -->
+
+  <!-- Charts -->
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Case Distribution</div><span class="chip chip-red">Assessment</span></div>
+      <div class="card-body"><div class="chart-wrap" style="height:200px"><canvas id="chart-dist"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Processing Rate</div><span class="chip chip-green">Clearance %</span></div>
+      <div class="card-body" id="progress-bars"></div>
+    </div>
+  </div>
+  <div class="card" id="daily-card" style="display:none;margin-bottom:1.5rem">
+    <div class="card-hd"><div class="card-title">Daily Case Trend</div><span class="chip chip-amber">Filtered Period</span></div>
+    <div class="card-body"><div class="chart-wrap" style="height:220px"><canvas id="chart-daily"></canvas></div></div>
+  </div>
+  <div class="card" id="monthly-card" style="margin-bottom:1.5rem">
+    <div class="card-hd"><div class="card-title">Monthly Case Trend</div><span class="chip chip-blue">Timeline</span></div>
+    <div class="card-body"><div class="chart-wrap" style="height:220px"><canvas id="chart-monthly"></canvas></div></div>
+  </div>
+
+  <!-- Detail panel -->
+  <div id="detail-panel">
+    <div class="card">
+      <div class="card-hd">
+        <div>
+          <div class="card-title" id="detail-title">Cases</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px" id="detail-sub"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input class="search-inp" id="search-input" placeholder="Search records…" oninput="onSearch()">
+          <button class="btn-sm btn-csv" onclick="exportCSV()">⬇ Export</button>
+          <button class="btn-sm btn-exp" id="btn-exp" onclick="toggleExpand()">⛶ Expand</button>
+          <button class="btn-sm btn-cls" onclick="closeDetail()">✕ Close</button>
+        </div>
+      </div>
+      <div class="tbl-scroll"><table><thead id="tbl-head"></thead><tbody id="tbl-body"></tbody></table></div>
+      <div class="pagination" id="tbl-pg"></div>
+    </div>
+  </div>
+  <!-- ── Cascade drill-down panel ── -->
+  <div id="cascade-panel" style="display:none;margin-top:1.5rem">
+    <div class="card">
+      <div class="card-hd">
+        <div>
+          <!-- breadcrumb -->
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px"
+               id="cascade-bc"></div>
+        </div>
+        <button class="btn-sm btn-cls" onclick="closeCascade()">✕ Close</button>
+      </div>
+      <div class="card-body" id="cascade-body"></div>
+    </div>
+  </div>
+</div><!-- #pg-home -->
+
+<!-- PAGE: CASE ANALYTICS -->
+<div class="page" id="pg-analytics">
+  <div class="sec-hd"><div><div class="sec-title">Case Analytics &amp; Comparison</div>
+  <div class="sec-sub">Compare case categories side by side</div></div></div>
+  <div class="cmp-bar">
+    <label>Primary:</label>
+    <select class="cmp-sel" id="sel-primary">
+      <option value="total">All Cases</option><option value="cleared" selected>Cleared</option>
+      <option value="hold">Hold</option><option value="closed">Closed</option>
+      <option value="cl_issued">CL Directly</option><option value="fifi">FIFI</option>
+    </select>
+    <span class="vs-badge">VS</span>
+    <label>Compare with:</label>
+    <select class="cmp-sel" id="sel-compare">
+      <option value="none">— None —</option><option value="total">All Cases</option>
+      <option value="cleared">Cleared</option><option value="hold" selected>Hold</option>
+      <option value="closed">Closed</option>
+      <option value="cl_issued">CL Directly</option><option value="fifi">FIFI</option>
+    </select>
+    <button class="btn-cmp" onclick="runCompare()">Update</button>
+  </div>
+  <div class="cmp-strip">
+    <div class="cs-side"><div class="cs-label" id="cs-la">Cleared</div><div class="cs-val" id="cs-va" style="color:rgb(16, 215, 16)">—</div></div>
+    <div class="cs-div">VS</div>
+    <div class="cs-side"><div class="cs-label" id="cs-lb">Hold</div><div class="cs-val" id="cs-vb" style="color:var(--amber-d)">—</div></div>
+  </div>
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <div class="card"><div class="card-hd"><div class="card-title">Comparison Bar</div><span class="chip chip-blue">Count</span></div>
+      <div class="card-body"><div class="chart-wrap" style="height:240px"><canvas id="chart-cmp-bar"></canvas></div></div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">Overall Share</div><span class="chip chip-red">Doughnut</span></div>
+      <div class="card-body"><div class="chart-wrap" style="height:240px"><canvas id="chart-cmp-donut"></canvas></div></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-hd"><div class="card-title">TAT Distribution</div><span class="chip chip-amber">Buckets</span></div>
+      <div class="card-body"><div class="chart-wrap" style="height:220px"><canvas id="chart-tat-dist"></canvas></div></div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">Case Type Breakdown</div><span class="chip chip-purple">FRESH / REVALIDATION</span></div>
+      <div class="card-body"><div class="chart-wrap" style="height:220px"><canvas id="chart-type"></canvas></div></div></div>
+  </div>
+</div>
+
+<!-- PAGE: CLEARED ANALYSIS -->
+<div class="page" id="pg-cleared">
+  <div class="sec-hd">
+    <div><div class="sec-title">Cleared Cases Analysis</div>
+    <div class="sec-sub">Breakdown of cleared cases by PSU Remarks · hold type · TAT</div></div>
+    <span class="chip chip-green" id="cleared-count-chip"></span>
+  </div>
+
+  <!-- PSU remarks donut + bars -->
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <div class="card">
+      <div class="card-hd"><div class="card-title">PSU Remarks Distribution</div>
+        <span class="chip chip-green">Doughnut</span></div>
+      <div class="card-body">
+        <div class="chart-wrap" style="height:280px"><canvas id="chart-cl-donut"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Top PSU Remarks (Cleared)</div></div>
+      <div class="card-body" id="cl-bars"></div>
+    </div>
+  </div>
+
+  <!-- TAT chart — changes based on active filter -->
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="card-hd">
+      <div>
+        <div class="card-title">Cleared Cases — TAT Distribution</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px" id="cl-tat-chart-sub"></div>
+      </div>
+      <span class="chip chip-amber">Minutes · filtered by hold type</span>
+    </div>
+    <div class="card-body">
+      <div class="chart-wrap" style="height:240px"><canvas id="chart-cl-tat-bkt"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Cleared cases detail table with filter buttons -->
+  <div class="card">
+    <div class="card-hd">
+      <div>
+        <div class="card-title">Cleared Cases Detail</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px" id="cl-tbl-sub"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input class="search-inp" id="cl-search" placeholder="Search…" oninput="clSearch()">
+        <button class="btn-sm btn-csv" onclick="exportClCSV()">⬇ Export</button>
+      </div>
+    </div>
+
+    <!-- Filter buttons — injected by buildClearedPage -->
+    <div style="padding:.75rem 1.25rem;border-bottom:1px solid var(--border)" id="cl-filter-btns"></div>
+
+    <div class="tbl-scroll">
+      <table><thead id="cl-tbl-head"></thead><tbody id="cl-tbl-body"></tbody></table>
+    </div>
+    <div class="pagination" id="cl-tbl-pg"></div>
+  </div>
+</div>
+
+<!-- PAGE: DEPT HOLD ANALYTICS -->
+<div class="page" id="pg-dept">
+  <div class="sec-hd"><div><div class="sec-title">Department Hold Analytics</div>
+  <div class="sec-sub">1st Hold = TPC doc revert · 2nd Hold = Compliance approval</div></div>
+  <span class="chip chip-amber" id="dept-chip"></span></div>
+  <div class="sec-hd" style="margin-top:.5rem"><div><div class="sec-title" style="font-size:15px">1st Hold Reasons (TPC Revert)</div></div><span class="chip chip-red">Hold Reason 1</span></div>
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <div class="card"><div class="card-hd"><div class="card-title">Distribution</div></div>
+      <div class="card-body"><div class="chart-wrap" style="height:260px"><canvas id="chart-h1-donut"></canvas></div></div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">Top Hold Reasons</div></div>
+      <div class="card-body" id="h1-bars"></div></div>
+  </div>
+  <div class="sec-hd"><div><div class="sec-title" style="font-size:15px">2nd Hold Reasons (Compliance Approval)</div></div><span class="chip chip-blue">Hold Reason 2</span></div>
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <div class="card"><div class="card-hd"><div class="card-title">Distribution</div></div>
+      <div class="card-body"><div class="chart-wrap" style="height:260px"><canvas id="chart-h2-donut"></canvas></div></div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">Top Compliance Reasons</div></div>
+      <div class="card-body" id="h2-bars"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><div class="card-title">Hold Cases Detail</div>
+      <div style="display:flex;gap:8px">
+        <input class="search-inp" id="dept-search" placeholder="Search…" oninput="deptSearch()">
+        <button class="btn-sm btn-csv" onclick="exportDeptCSV()">⬇ Export</button>
+      </div>
+    </div>
+    <div class="tbl-scroll"><table><thead id="dept-tbl-head"></thead><tbody id="dept-tbl-body"></tbody></table></div>
+    <div class="pagination" id="dept-tbl-pg"></div>
+  </div>
+</div>
+
+<!-- PAGE: TAT ANALYSIS -->
+<div class="page" id="pg-tatpage">
+  <div class="sec-hd"><div><div class="sec-title">TAT Analysis — Employee vs Department</div>
+  <div class="sec-sub">Calculated from assign / hold / PSU remark timestamps · Click employee row to see case-by-case breakdown</div></div></div>
+
+  <div class="tat-summary-grid" id="tat-summary-boxes"></div>
+
+  <!-- Scenario distribution -->
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="card-hd"><div class="card-title">Hold Scenario Distribution</div><span class="chip chip-red">How cases were processed</span></div>
+    <div class="card-body" id="scenario-bars"></div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <div class="card"><div class="card-hd"><div class="card-title">Employee TAT Distribution</div><span class="chip chip-green">PSU Processing Time</span></div>
+      <div class="card-body"><div class="chart-wrap" style="height:240px"><canvas id="chart-emp-tat"></canvas></div></div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">Hold/Dept TAT Distribution</div><span class="chip chip-amber">Department Wait Time</span></div>
+      <div class="card-body"><div class="chart-wrap" style="height:240px"><canvas id="chart-hold-tat"></canvas></div></div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="card-hd"><div class="card-title">Employee TAT vs Hold TAT — Side by Side</div><span class="chip chip-red">Comparison</span></div>
+    <div class="card-body"><div class="chart-wrap" style="height:260px"><canvas id="chart-tat-cmp"></canvas></div></div>
+  </div>
+
+  <!-- Per-employee summary -->
+  <div class="card" style="margin-bottom:1rem">
+    <div class="card-hd">
+      <div><div class="card-title">Per-Employee TAT Summary</div>
+      <div style="font-size:12px;color:var(--text2);margin-top:2px">Click a row to expand case-by-case detail</div></div>
+      <input class="search-inp" id="emp-search" placeholder="Search employee…" oninput="renderEmpTable()">
+    </div>
+    <div class="tbl-scroll">
+      <table class="emp-tat-tbl">
+        <thead><tr>
+          <th>#</th><th>Employee</th><th>Cases</th>
+          <th>Avg Emp TAT</th><th>Min</th><th>Max</th><th>Avg Hold TAT</th><th>Rating</th>
+        </tr></thead>
+        <tbody id="emp-tbl-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Case drill-down (shown when employee row clicked) -->
+  <div id="emp-case-drill" style="display:none">
+    <div class="case-drill">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem">
+        <div class="case-drill-title" id="drill-title">Case Detail</div>
+        <button class="btn-sm btn-cls" onclick="closeDrill()">✕ Close</button>
+      </div>
+      <div class="tbl-scroll" style="max-height:350px">
+        <table class="case-drill-tbl">
+          <thead><tr>
+            <th>#</th><th>Case ID</th><th>Assign Time</th>
+            <th>Emp TAT</th><th>Hold TAT</th><th>Status</th><th>Scenario</th><th>TPC</th><th>PSU Remark</th><th>PSU Remarks Time</th>
+          </tr></thead>
+          <tbody id="drill-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: WORKFLOW TIME -->
+<div class="page" id="pg-workflow">
+  <div class="sec-hd"><div><div class="sec-title">Workflow Time Analysis</div>
+  <div class="sec-sub">Case assignment distribution across 24 hours</div></div></div>
+  <div class="wf-peaks" id="wf-peaks"></div>
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="card-hd"><div class="card-title">Hourly Case Assignment (24h)</div><span class="chip chip-red">Bar Chart</span></div>
+    <div class="card-body"><div class="chart-wrap" style="height:260px"><canvas id="chart-hourly"></canvas></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-hd"><div class="card-title">Time-of-Day Share</div><span class="chip chip-red">Pie</span></div>
+      <div class="card-body"><div class="chart-wrap" style="height:240px"><canvas id="chart-tod-pie"></canvas></div></div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">Shift Distribution</div><span class="chip chip-blue">Summary</span></div>
+      <div class="card-body" id="shift-summary"></div></div>
+  </div>
+</div>
+
+<!-- PAGE: TPC CITY SHARE -->
+<div class="page" id="pg-tpc">
+  <div class="sec-hd">
+    <div>
+      <div class="sec-title">TPC City Share &amp; Hold Analysis</div>
+      <div class="sec-sub">City-wise case distribution · Click a city row to see hold breakdown</div>
+    </div>
+    <span class="chip chip-red" id="tpc-col-chip"></span>
+  </div>
+
+  <!-- Summary KPI strip -->
+  <div class="kpi-grid" id="tpc-kpi-strip" style="margin-bottom:1.5rem"></div>
+
+  <!-- Charts row -->
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <div class="card">
+      <div class="card-hd"><div class="card-title">City Share – Doughnut</div>
+        <span class="chip chip-red">All Cases</span></div>
+      <div class="card-body">
+        <div class="chart-wrap" style="height:280px"><canvas id="chart-tpc-donut"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Hold Cases by City</div>
+        <span class="chip chip-amber">Any Hold</span></div>
+      <div class="card-body">
+        <div class="chart-wrap" style="height:280px"><canvas id="chart-tpc-hold-bar"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stacked comparison chart -->
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="card-hd">
+      <div class="card-title">City — Total vs Hold vs Cleared</div>
+      <span class="chip chip-blue">Stacked Comparison</span>
+    </div>
+    <div class="card-body">
+      <div class="chart-wrap" style="height:300px"><canvas id="chart-tpc-stacked"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Rankings table with hold column -->
+  <div class="card">
+    <div class="card-hd">
+      <div>
+        <div class="card-title">City Rankings with Hold Detail</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px">Click any row to expand hold breakdown</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input class="search-inp" id="tpc-search" placeholder="Search city…" oninput="renderTpcTable()">
+        <select class="fb-sel" id="tpc-sort" onchange="renderTpcTable()" style="min-width:130px">
+          <option value="total">Sort: Total</option>
+          <option value="hold">Sort: Hold Count</option>
+          <option value="hold_pct">Sort: Hold %</option>
+        </select>
+      </div>
+    </div>
+    <div class="tbl-scroll">
+      <table class="tpc-tbl" id="tpc-main-tbl">
+        <thead>
+          <tr>
+            <th style="width:52px">#</th>
+            <th>City / TPC</th>
+            <th style="width:90px">Total</th>
+            <th style="width:90px">Cleared</th>
+            <th style="width:90px">Any Hold</th>
+            <th style="width:80px">1st Hold</th>
+            <th style="width:80px">2nd Hold</th>
+            <th style="width:90px">Hold %</th>
+            <th style="width:180px">Hold Ratio Bar</th>
+          </tr>
+        </thead>
+        <tbody id="tpc-tbl-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Expandable hold detail panel (shown on row click) -->
+  <div id="tpc-drill" style="display:none;margin-top:1rem">
+    <div class="case-drill">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem">
+        <div class="case-drill-title" id="tpc-drill-title">Hold Detail</div>
+        <button class="btn-sm btn-cls" onclick="closeTpcDrill()">✕ Close</button>
+      </div>
+      <div id="tpc-drill-body"></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="pg-fifi">
+  <div class="sec-hd">
+    <div><div class="sec-title">FIFI Analysis</div>
+    <div class="sec-sub">Resolved & Arranged by FIFI — TAT & Hold Reason Breakdown</div></div>
+    <span class="chip chip-navy" id="fifi-count-chip"></span>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid" id="fifi-kpi-grid" style="margin-bottom:1.5rem"></div>
+
+  <!-- Charts Row 1 -->
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Monthly FIFI Volume</div><span class="chip chip-navy">Trend</span></div>
+      <div class="card-body"><div class="chart-wrap" style="height:240px"><canvas id="chart-fifi-monthly"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Resolution Type Share</div><span class="chip chip-blue">Doughnut</span></div>
+      <div class="card-body"><div class="chart-wrap" style="height:240px"><canvas id="chart-fifi-type"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- Charts Row 2 -->
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <div class="card">
+      <div class="card-hd"><div class="card-title">TAT Distribution</div><span class="chip chip-amber">Employee TAT</span></div>
+      <div class="card-body"><div class="chart-wrap" style="height:240px"><canvas id="chart-fifi-tat"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Top Cities</div><span class="chip chip-teal">FIFI Cases</span></div>
+      <div class="card-body"><div class="chart-wrap" style="height:240px"><canvas id="chart-fifi-city"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- Hold1 Reason Distribution -->
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="card-hd"><div class="card-title">1st Hold Reason Distribution</div><span class="chip chip-red">Why FIFI was needed</span></div>
+    <div class="card-body"><div class="chart-wrap" style="height:300px"><canvas id="chart-fifi-hold1"></canvas></div></div>
+  </div>
+
+  <!-- Employee Distribution + Table -->
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Top Employees — FIFI Cases</div></div>
+      <div class="card-body" id="fifi-emp-bars"></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Hold Reason Bars</div></div>
+      <div class="card-body" id="fifi-hold1-bars"></div>
+    </div>
+  </div>
+
+  <!-- Detail Table -->
+  <div class="card">
+    <div class="card-hd">
+      <div><div class="card-title">FIFI Cases Detail</div><div style="font-size:12px;color:var(--text2);margin-top:2px" id="fifi-tbl-sub"></div></div>
+      <div style="display:flex;gap:8px">
+        <input class="search-inp" id="fifi-search" placeholder="Search…" oninput="fifiSearch()">
+        <button class="btn-sm btn-csv" onclick="exportFifiCSV()">⬇ Export</button>
+      </div>
+    </div>
+    <div class="tbl-scroll"><table><thead id="fifi-tbl-head"></thead><tbody id="fifi-tbl-body"></tbody></table></div>
+    <div class="pagination" id="fifi-tbl-pg"></div>
+  </div>
+</div>
+
+  <!-- everything between <body> and </body>, excluding the toolbar div -->
+</div>
+  </div><!-- /.main-content -->
+</div><!-- /#app-shell -->
+
